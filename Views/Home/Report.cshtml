@@ -1,0 +1,183 @@
+﻿
+@{
+    ViewBag.Title = "Report";
+}
+
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div>
+    <h4> Products Report</h4>
+
+</div>
+
+<div style="overflow-x: auto; width: 1000px ; height:800px ; padding-right: 50px ">
+    <canvas id="myChart"></canvas>
+</div>
+
+
+
+
+<div class="mb-3">
+    <button id="openPdf" class="btn btn-primary">Open PDF</button>
+    <button id="printPdf" class="btn btn-secondary">Print PDF</button>
+    <button id="downloadPdf" class="btn btn-success">Download PDF</button>
+</div>
+
+
+<div class=" mb-3">
+    <button id="downloadCsv" class="btn btn-warning">Download CSV</button>
+</div>
+
+
+<h4>Saved Reports Archive</h4>
+@if (ViewBag.ArchiveFiles != null && ViewBag.ArchiveFiles.Count > 0)
+{
+    <ul class="list-group">
+        @foreach (var file in ViewBag.ArchiveFiles)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                @file
+                <span>
+                    <a class="btn btn-sm btn-success" href="@Url.Content("~/wwroot/ArchiveReports/" + file)" download="@file">Download</a>
+
+                    @using (Html.BeginForm("DeleteReport", "Report", FormMethod.Post, new { @class = "d-inline" }))
+                    {
+                        <input type="hidden" name="fileName" value="@file" />
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    }
+                </span>
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p>No saved reports yet.</p>
+}
+
+
+<script>
+    // Prepare data
+    var reportData = @Html.Raw(Json.Encode(ViewBag.Report));
+    reportData = reportData.slice(0, 20); // top 20
+
+    // Create the chart
+    var ctx = document.getElementById('myChart').getContext('2d');
+
+    window.myChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: reportData.map(p => p.productName),
+            datasets: [{
+                label: 'Total Sold',
+                data: reportData.map(p => p.TotalSold),
+                backgroundColor: [
+                    '#800000', '#FF0000', '#FF4500', '#FF9900' ,'#FFA500',
+                    '#FFD700', '#006400',  '#228B22', '#1E90FF', '#4682B4',
+                    '#4B0082', '#800080', '#FF00FF', '#DA70D6', '#808080',
+                    '#C0C0C0', '#DCDCDC' , '#8B4513', '#D2691E' , '#000000'
+                ],
+                borderColor: '#fff',
+                borderWidth: 0
+            }]
+        },
+
+        options: {
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: { boxWidth: 15, padding: 20 }
+                },
+
+                title: {
+                    display: true,
+                    text: 'Top 20 of the Most Sold Products',
+                    font: { size: 25, family: 'Geneva', style: 'bold' }
+                }
+            }
+        }
+    });
+
+
+    function getPDFDoc() {
+        var tableBody = [
+            [{ text: 'Product Name', bold: true }, { text: 'Total Sold', bold: true }]
+        ];
+
+        reportData.forEach(p => {
+            tableBody.push([p.productName, p.TotalSold]);
+        });
+
+        return {
+            content: [
+                { text: 'Popular Products Report', style: 'header', margin: [0, 0, 0, 20] },
+                { image: window.myChart.toBase64Image(), width: 300, margin: [0,0,0,20] },
+                { text: 'Top 20 of the Most Sold Products', style: 'subheader', margin: [0,0,0,10] },
+                { table: { widths: ['*','auto'], body: tableBody } }
+            ],
+
+            styles: {
+                header: { fontSize: 22, bold: true, alignment: 'center' },
+                subheader: { fontSize: 16, bold: true }
+            }
+        };
+    }
+
+
+    document.getElementById('downloadCsv').addEventListener('click', function () {
+        let csv = 'Product Name,Total Sold\n';
+        reportData.forEach(p => {
+            csv += p.productName  +   ","+   p.TotalSold + '\n';
+        });
+
+        let fileCSV = new Blob([csv], { type: 'text/csv' });
+        let link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'PopularProductsReport.csv';
+        link.click();
+    });
+
+
+
+    document.getElementById('openPdf').addEventListener('click', function() {
+        pdfMake.createPdf(getPDFDoc()).open();
+    });
+
+    document.getElementById('printPdf').addEventListener('click', function() {
+        pdfMake.createPdf(getPDFDoc()).print();
+    });
+
+    document.getElementById('downloadPdf').addEventListener('click', function() {
+        pdfMake.createPdf(getPDFDoc()).download('PopularProductsReport.pdf');
+    });
+
+
+
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

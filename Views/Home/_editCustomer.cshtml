@@ -1,0 +1,70 @@
+﻿@model HW03_u24657418.Models.customers
+
+<div class="modal fade" id="editCustomer" tabindex="-1" aria-labelledby="editCustomerModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="EditCust" method="post">
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editCustomerModalLabel"> Edit Customer </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <input type="hidden" asp-for="customer_id" />
+
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label"> First name: </label>
+                        <input asp-for="first_name" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"> Last Name: </label>
+                        <input asp-for="last_name" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"> Phone: </label>
+                        <input asp-for="phone" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"> Email: </label>
+                        <input asp-for="email" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"> Street: </label>
+                        <input asp-for="street" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"> City: </label>
+                        <input asp-for="city" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"> State: </label>
+                        <input asp-for="state" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"> Zip Code: </label>
+                        <input asp-for="zip_code" class="form-control" />
+                    </div>
+
+
+                </div>
+
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Update changes</button>
+                </div>
+
+
+
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,290 @@
+﻿@{
+    ViewBag.Title = "Home Page";
+}
+
+<style>
+
+    .card-red {
+
+        background-color: firebrick;
+    }
+
+    .card-orange {
+        background-color: darkorange;
+    }
+
+
+    .card-green {
+        background-color: forestgreen;
+    }
+
+    body{
+        background-color: lightgray
+    }
+
+
+</style>
+
+
+
+
+
+
+
+<body>
+
+
+    <div class="row">
+
+
+        <!-- ===== STAFF SECTION ===== -->
+        <section class="col-md-4">
+            <div class="card shadow-sm p-3 mb-4 card-red">
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h4 class="fw-bold">Staff</h4>
+                    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createStaff">
+                        Create
+                    </button>
+                </div>
+
+                <!-- Staff List -->
+                <div class="staff-list">
+
+
+                    @if (ViewBag.Staffs != null)
+                    {
+                        var s = ViewBag.Staffs[0];
+
+
+
+                        {
+
+                            <p><strong>Staff ID:</strong> @s.staff_id </p>
+                            <p><strong>First name:</strong> @s.first_name </p>
+                            <p><strong>Last name:</strong> @s.last_name </p>
+                            <p><strong>Email:</strong> @s.email </p>
+                            <p><strong>Phone number:</strong> @s.phone </p>
+                            <p>
+                                <strong>Active:</strong>
+
+                                @if (s.active == 1)
+                                {
+                                    @:Yes
+                                }
+                                else
+                                {
+                                    @:No
+                                }
+
+                            </p>
+                            <p><strong>Store:</strong> @s.stores.store_name </p>
+                            <p>
+                                <strong>Manager:</strong>
+                                @if (s.staffs2 != null)
+                                {
+                                    @s.staffs2.first_name @: @s.staffs2.last_name
+                                }
+                                else
+                                {
+                                    @:None
+                                }
+
+
+
+                            </p>
+
+
+
+
+                        }
+
+                    }
+                    else
+                    {
+                        <p>
+
+                            No staff
+
+                        </p>
+                    }
+
+                </div>
+
+                <!-- Pagination -->
+
+                @if (ViewBag.TotalStaffPages > 1)
+                {
+                    <nav aria-label="Staff pagination" class="mt-2">
+                        <ul class="pagination pagination-sm justify-content-center">
+                            @for (int i = 1; i <= ViewBag.TotalStaffPages; i++)
+                            {
+                                <li class="page-item @(i == ViewBag.CurrentStaffPage ? "active" : "")">
+                                    <a class="page-link" href="@Url.Action("Index", new { staffPage = i })">@i</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            </div>
+
+            @Html.Partial("createStaff")
+
+        </section>
+
+
+
+
+
+        <!-- ===== CUSTOMER SECTION ===== -->
+
+
+        <section class="col-md-4">
+            <div class="card shadow-sm p-3 mb-4 card-orange">
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h4 class="fw-bold">Customer</h4>
+                    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createCustomer">
+                        Create
+                    </button>
+                </div>
+
+
+                <div class="customer-list">
+
+
+                    @if (ViewBag.Customers != null)
+                    {
+
+
+                        foreach (var c in ViewBag.Customers)
+                        {
+
+                            <p><strong>Customer ID:</strong> @c.customer_id </p>
+                            <p><strong>First name:</strong> @c.first_name </p>
+                            <p><strong>Last name:</strong> @c.last_name </p>
+                            <p><strong>Phone number:</strong> @c.phone </p>
+                            <p><strong>Email:</strong> @c.email </p>
+                            <p><strong>Street:</strong> @c.street </p>
+                            <p><strong>City:</strong> @c.city </p>
+                            <p><strong>State:</strong> @c.state </p>
+                            <p><strong>Zip Code:</strong> @c.zip_code </p>
+
+                        }
+                    }
+
+                </div>
+
+                <!-- Pagination -->
+
+                @if (ViewBag.TotalCustomerPages > 1)
+                {
+                    <nav aria-label="Customer pagination" class="mt-2">
+                        <ul class="pagination pagination-sm justify-content-center">
+
+                            <!-- Previous -->
+                            @if (ViewBag.CurrentCustomerPage > 1)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" href="@Url.Action("Index", new { customerPage = ViewBag.CurrentCustomerPage - 1, staffPage = ViewBag.CurrentStaffPage })">&laquo;</a>
+                                </li>
+                            }
+
+                            <!-- Page numbers -->
+                            @for (int i = ViewBag.startPage; i <= ViewBag.endPage; i++)
+                            {
+                                <li class="page-item @(i == ViewBag.CurrentCustomerPage ? "active" : "")">
+                                    <a class="page-link" href="@Url.Action("Index", new { customerPage = i, staffPage = ViewBag.CurrentStaffPage })">@i</a>
+                                </li>
+                            }
+
+                            <!-- Next -->
+                            @if (ViewBag.CurrentCustomerPage < ViewBag.TotalCustomerPages)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" href="@Url.Action("Index", new { customerPage = ViewBag.CurrentCustomerPage + 1, staffPage = ViewBag.CurrentStaffPage })">&raquo;</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            </div>
+
+            @Html.Partial("createCustomer")
+        </section>
+
+
+
+        <!-- ===== Product SECTION ===== -->
+
+        <section class="col-md-4">
+            <div class="card shadow-sm p-3 mb-4 card-green" >
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h4 class="fw-bold">Products</h4>
+                </div>
+
+                <!-- Filter dropdowns-->
+
+
+                <form method="get" asp-action="Index">
+                    <div class="d-flex mb-3">
+                        <select name="brandId" class="form-select me-2" onchange="this.form.submit()">
+                            <option value="">Select a Brand</option>
+
+                            @foreach (var b in ViewBag.Brands)
+                             {
+                               <option value="@b.brand_id" @(ViewBag.SelectedBrandId == b.brand_id ? "selected" : "")>@b.brand_name</option>
+                             }
+
+                        </select>
+
+                        <select name="categoryId" class="form-select me-2" onchange="this.form.submit()">
+                            <option value="">Select a Category</option>
+
+                            @foreach (var c in ViewBag.Categories)
+                             {
+                               <option value="@c.category_id" @(ViewBag.SelectedCategoryId == c.category_id ? "selected" : "")>@c.category_name</option>
+                             }
+
+                        </select>
+                    </div>
+
+
+                </form>
+
+                
+                <div class="product-list">
+                    @if (ViewBag.Products != null)
+                    {
+                        foreach (var p in ViewBag.Products)
+                        {
+                            <div class="col-md-13 mb-3">
+                                <div class="card h-100 shadow-sm">
+                                    <img src="@Url.Content("~/Images/BikeImages/Trek_Marlin_bike.jpeg")" alt="@p.product_name" />
+                                    <div class="card-body">
+                                        <h5 class="card-title">@p.product_name</h5>
+                                        <p class="card-text"><strong>Model Year:</strong> @p.model_year</p>
+                                        <p class="card-text"><strong>Price:</strong> @p.list_price.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p>No products found for the selected brand/category.</p>
+                    }
+                </div>
+
+
+            </div>
+
+            
+
+        </section>
+
+
+
+    </div>
+</body>
